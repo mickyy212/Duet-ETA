@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Duet ETA tracker
 // @namespace    duet-eta
-// @version      0.1.5
+// @version      0.2.0
 // @updateURL    https://raw.githubusercontent.com/mickyy212/Duet-ETA/main/eta-tracker.user.js
 // @downloadURL  https://raw.githubusercontent.com/mickyy212/Duet-ETA/main/eta-tracker.user.js
 // @description  Predicts how long each claude.ai reply will take (ETA) when you send it, then logs the real time. No Claude steps, no usage, no prompt text stored.
@@ -16,7 +16,7 @@
 
 (() => {
   'use strict';
-  const V = '0.1.5';
+  const V = '0.2.0';
   const START_CTX_K = 38;
   const QUIET_MS = 3000;            // reply is done once streaming has stayed off this long
   const COLS = ['id', 'v', 'mv', 'date', 'time', 'chat', 'turn', 'model', 'ctx_k', 'pause_min', 'cold', 'kind', 'verbs',
@@ -48,6 +48,9 @@
         short: [7, 3, 20],        // everything else
       };
       const KINDS = Object.keys(PRIORS);
+      // Plain names for people (page and box)
+      const NAMES = { film: 'Animation or video', build: 'Making something', web: 'Web search', repo: 'Working in a code project',
+        code: 'Code', files: 'Files with little text', long: 'Long prompt', short: 'Short question' };
       const VERBS = {
         build: /\b(build|make|create|draw|design|generate|write)\b/i, film: /\b(animation|animate|film|video|motion)\b/i,
         artifact: /\b(artifact|page|site|dashboard|deck|slides|doc)\b/i, web: /\b(search|look up|latest|news|price|find out)\b/i,
@@ -104,7 +107,7 @@
         return { n: u.length, in_range: u.length ? inr / u.length : null, median_err_s: pct(errs, 0.5),
           median_factor: ratio.length ? Math.exp(pct(ratio, 0.5)) : null };
       }
-      return { MODEL_V, PRIORS, KINDS, VERBS, features, kind, predict, statedEta, score, usable };
+      return { MODEL_V, PRIORS, KINDS, NAMES, VERBS, features, kind, predict, statedEta, score, usable };
     });
     return module.exports;
   })();
@@ -249,6 +252,16 @@
     if (panel.style.bottom !== bottom + 'px') panel.style.bottom = bottom + 'px';
   }
   setInterval(place, 500); addEventListener('resize', place);
+  // v0.2.0: import reminder, same rules as the Duet usage box. Saving your rows to your own page is the only step
+  // that uses Claude usage, so the box asks only when worth it: 25+ replies since the last CSV, or 5+ and a day. 'later' = 6 h.
+  const IMPORT_TURNS = 25, IMPORT_MIN = 5, IMPORT_DAY_MS = 24 * 3600_000, SNOOZE_MS = 6 * 3600_000;
+  function importInfo() {
+    const n = rows().length;
+    let ex = get('exported', null);
+    if (!ex || ex.n > n) { ex = { n, at: Date.now(), snooze: 0 }; set('exported', ex); }
+    const fresh = n - ex.n, age = Date.now() - ex.at;
+    return { fresh, due: (fresh >= IMPORT_TURNS || (fresh >= IMPORT_MIN && age >= IMPORT_DAY_MS)) && Date.now() > (ex.snooze || 0) };
+  }
   function paint() {
     if (!document.body) return;
     if (!panel) {
@@ -259,12 +272,14 @@
     let live = '';
     if (cur) {
       const el = (Date.now() - cur.t0) / 1000, p = cur.p, over = el > p.hi;
-      live = `<div>ETA <b>${fmt(p.eta)}</b> <span style="opacity:.6">(${fmt(p.lo)}–${fmt(p.hi)}, ${p.kind})</span> · <span style="color:${over ? '#ff6b5e' : '#5ef0ff'}">${fmt(el)}</span></div>`;
+      live = `<div>ETA <b>${fmt(p.eta)}</b> <span style="opacity:.6">(${fmt(p.lo)}–${fmt(p.hi)}, ${(EtaModel.NAMES[p.kind] || p.kind).toLowerCase()})</span> · <span style="color:${over ? '#ff6b5e' : '#5ef0ff'}">${fmt(el)}</span></div>`;
     } else if (lastRow) {
       const r = lastRow, ok = r.in_range === 1 ? '<span style="color:#5dffb0">in range</span>' : r.in_range === 0 ? '<span style="color:#ff6b5e">out of range</span>' : '';
       live = `<div>last: <b>${fmt(r.secs)}</b> vs ETA ${fmt(r.eta_s)} ${ok}${r.stated_eta_s !== '' ? ` <span style="opacity:.6">· Claude said ${fmt(r.stated_eta_s)}</span>` : ''}</div>`;
     }
-    const html = `<b>ETA</b> <span style="opacity:.5">v${V}</span> <span style="opacity:.6">· ${rows().length} rows</span>${live}
+    const im = importInfo();
+    const rem = im.due ? `<div style="color:#ffb547;margin-top:2px">Import due: ${im.fresh} new replies. Click <b>CSV</b>, then in a fresh chat say "import my ETA export". <button data-eta="later">later</button></div>` : '';
+    const html = `<b>ETA</b> <span style="opacity:.5">v${V}</span> <span style="opacity:.6">· ${rows().length} rows · ${im.fresh} since export</span>${live}${rem}
       <div style="margin-top:2px;display:flex;gap:3px"><button data-eta="csv">CSV</button><button data-eta="tags">tags</button><button data-eta="clear">clear</button></div>`;
     place();
     if (html === painted) return; painted = html;
@@ -273,7 +288,8 @@
   }
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-eta]'); if (!b || !panel || !panel.contains(b)) return;
-    if (b.dataset.eta === 'csv') download(`duet-eta-${new Date().toISOString().slice(0, 10)}.csv`, toCsv(rows()));
+    if (b.dataset.eta === 'csv') { download(`duet-eta-${new Date().toISOString().slice(0, 10)}.csv`, toCsv(rows())); set('exported', { n: rows().length, at: Date.now(), snooze: 0 }); }
+    if (b.dataset.eta === 'later') { const ex = get('exported', {}); ex.snooze = Date.now() + SNOOZE_MS; set('exported', ex); }
     if (b.dataset.eta === 'tags') {
       const t = prompt('Tags for the next rows, key=value;… (e.g. effort=high;mode=research)', get('tags', ''));
       if (t != null) set('tags', t.split(';').filter(x => /^[\w-]+=[\w.-]+$/.test(x.trim())).join(';'));

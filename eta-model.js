@@ -21,6 +21,9 @@
     short: [7, 3, 20],        // everything else
   };
   const KINDS = Object.keys(PRIORS);
+  // Plain names for people (page and box)
+  const NAMES = { film: 'Animation or video', build: 'Making something', web: 'Web search', repo: 'Working in a code project',
+    code: 'Code', files: 'Files with little text', long: 'Long prompt', short: 'Short question' };
   const VERBS = {
     build: /\b(build|make|create|draw|design|generate|write)\b/i, film: /\b(animation|animate|film|video|motion)\b/i,
     artifact: /\b(artifact|page|site|dashboard|deck|slides|doc)\b/i, web: /\b(search|look up|latest|news|price|find out)\b/i,
@@ -77,5 +80,5 @@
     return { n: u.length, in_range: u.length ? inr / u.length : null, median_err_s: pct(errs, 0.5),
       median_factor: ratio.length ? Math.exp(pct(ratio, 0.5)) : null };
   }
-  return { MODEL_V, PRIORS, KINDS, VERBS, features, kind, predict, statedEta, score, usable };
+  return { MODEL_V, PRIORS, KINDS, NAMES, VERBS, features, kind, predict, statedEta, score, usable };
 });

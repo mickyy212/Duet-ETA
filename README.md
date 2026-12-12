@@ -17,6 +17,9 @@ The installer is separate from the tracker: [INSTALL.md](INSTALL.md), with a men
 - Your own turns of that kind pull the ETA toward your real times (log-scale blend, weight n/(n+4)). The range is the 20th–80th percentile, blended the same way.
 - If Claude's reply states an ETA ("ETA ~3 min"), that is logged too (`stated_eta_s`), so Claude's own guesses get scored as well.
 
+## Import reminder (v0.2.0)
+The ETA box shows `N since export` and an amber **Import due** line after 25 replies since the last **CSV**, or 5+ replies once a day has passed (**later** hides it for 6 h). Importing is the only step that uses Claude usage, so it only asks when worth it.
+
 ## Adding data
 Click **CSV** in the ETA box, give the file to Claude in this repo and say `import my ETA export`. Claude runs `node tools/import.js <file>` (refuses any free text) and `node tools/fit.js`, then pushes; the page updates on its own.
 
