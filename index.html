@@ -138,7 +138,7 @@ function csv(t) { const L = t.trim().split(/\r?\n/), h = L[0].split(','); return
 function gauge(v) {
   const r = 84, c = 2 * Math.PI * r, f = v == null ? 0 : v;
   $('gsvg').innerHTML = `<circle cx="100" cy="100" r="${r}" fill="none" stroke="#1b2532" stroke-width="10"/>
-   <circle cx="100" cy="100" r="${r}" fill="none" stroke="var(--sig)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c * f} ${c}" transform="rotate(-90 100 100)" style="filter:drop-shadow(0 0 8px rgba(255,195,94,.5))"/>`;
+   ${v == null ? '' : `<circle cx="100" cy="100" r="${r}" fill="none" stroke="var(--sig)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c * f} ${c}" transform="rotate(-90 100 100)" style="filter:drop-shadow(0 0 8px rgba(255,195,94,.5))"/>`}`;
   $('gnum').textContent = v == null ? '–' : Math.round(v * 100) + '%';
 }
 function svgWrap(el, h, inner) { el.innerHTML = `<svg width="100%" height="${h}" viewBox="0 0 ${el.clientWidth || 800} ${h}">${inner}</svg>`; }
