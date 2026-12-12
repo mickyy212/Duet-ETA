@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Duet ETA tracker
 // @namespace    duet-eta
-// @version      0.1.3
+// @version      0.1.4
 // @updateURL    https://raw.githubusercontent.com/mickyy212/Duet-ETA/main/eta-tracker.user.js
 // @downloadURL  https://raw.githubusercontent.com/mickyy212/Duet-ETA/main/eta-tracker.user.js
 // @description  Predicts how long each claude.ai reply will take (ETA) when you send it, then logs the real time. No Claude steps, no usage, no prompt text stored.
@@ -16,7 +16,7 @@
 
 (() => {
   'use strict';
-  const V = '0.1.3';
+  const V = '0.1.4';
   const START_CTX_K = 38;
   const QUIET_MS = 3000;            // reply is done once streaming has stayed off this long
   const COLS = ['id', 'v', 'mv', 'date', 'time', 'chat', 'turn', 'model', 'ctx_k', 'pause_min', 'cold', 'kind', 'verbs',
@@ -259,9 +259,9 @@
     let live = '';
     if (cur) {
       const el = (Date.now() - cur.t0) / 1000, p = cur.p, over = el > p.hi;
-      live = `<div>ETA <b>${fmt(p.eta)}</b> <span style="opacity:.6">(${fmt(p.lo)}–${fmt(p.hi)}, ${p.kind})</span> · <span style="color:${over ? '#ffb547' : '#5ef0ff'}">${fmt(el)}</span></div>`;
+      live = `<div>ETA <b>${fmt(p.eta)}</b> <span style="opacity:.6">(${fmt(p.lo)}–${fmt(p.hi)}, ${p.kind})</span> · <span style="color:${over ? '#ff6b5e' : '#5ef0ff'}">${fmt(el)}</span></div>`;
     } else if (lastRow) {
-      const r = lastRow, ok = r.in_range === 1 ? '<span style="color:#5dffb0">in range</span>' : r.in_range === 0 ? '<span style="color:#ffb547">missed</span>' : '';
+      const r = lastRow, ok = r.in_range === 1 ? '<span style="color:#5dffb0">in range</span>' : r.in_range === 0 ? '<span style="color:#ff6b5e">out of range</span>' : '';
       live = `<div>last: <b>${fmt(r.secs)}</b> vs ETA ${fmt(r.eta_s)} ${ok}${r.stated_eta_s !== '' ? ` <span style="opacity:.6">· Claude said ${fmt(r.stated_eta_s)}</span>` : ''}</div>`;
     }
     const html = `<b>ETA</b> <span style="opacity:.5">v${V}</span> <span style="opacity:.6">· ${rows().length} rows</span>${live}
