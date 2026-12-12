@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Duet ETA tracker
 // @namespace    duet-eta
-// @version      0.1.2
+// @version      0.1.3
 // @updateURL    https://raw.githubusercontent.com/mickyy212/Duet-ETA/main/eta-tracker.user.js
 // @downloadURL  https://raw.githubusercontent.com/mickyy212/Duet-ETA/main/eta-tracker.user.js
 // @description  Predicts how long each claude.ai reply will take (ETA) when you send it, then logs the real time. No Claude steps, no usage, no prompt text stored.
@@ -16,7 +16,7 @@
 
 (() => {
   'use strict';
-  const V = '0.1.2';
+  const V = '0.1.3';
   const START_CTX_K = 38;
   const QUIET_MS = 3000;            // reply is done once streaming has stayed off this long
   const COLS = ['id', 'v', 'mv', 'date', 'time', 'chat', 'turn', 'model', 'ctx_k', 'pause_min', 'cold', 'kind', 'verbs',
@@ -245,7 +245,7 @@
     const duet = [...document.querySelectorAll('body > div')].find(d => d !== panel && d.style.position === 'fixed'
       && d.firstElementChild && d.firstElementChild.tagName === 'B' && /^(Usage|Duet)$/.test(d.firstElementChild.textContent));  // v0.1.2: logger box is 'Usage' from v0.1.9
     const r = duet && duet.getBoundingClientRect();
-    const bottom = r && r.height ? Math.round(innerHeight - r.top + 8) : 10;
+    const bottom = r && r.height ? Math.round(innerHeight - r.top + 6) : 106;
     if (panel.style.bottom !== bottom + 'px') panel.style.bottom = bottom + 'px';
   }
   setInterval(place, 500); addEventListener('resize', place);
@@ -253,7 +253,7 @@
     if (!document.body) return;
     if (!panel) {
       panel = document.createElement('div');
-      panel.style.cssText = 'position:fixed;right:10px;bottom:10px;z-index:99999;font:12px/1.4 system-ui;background:#101820;color:#e9eff8;border:1px solid #1a2433;border-radius:8px;padding:6px 9px;opacity:.9;max-width:270px';
+      panel.style.cssText = 'position:fixed;right:10px;bottom:10px;z-index:99999;font:11px/1.35 system-ui;background:#101820;color:#e9eff8;border:1px solid #1a2433;border-radius:7px;padding:4px 7px;opacity:.9;max-width:280px';
       document.body.appendChild(panel);
     }
     let live = '';
@@ -265,11 +265,11 @@
       live = `<div>last: <b>${fmt(r.secs)}</b> vs ETA ${fmt(r.eta_s)} ${ok}${r.stated_eta_s !== '' ? ` <span style="opacity:.6">· Claude said ${fmt(r.stated_eta_s)}</span>` : ''}</div>`;
     }
     const html = `<b>ETA</b> <span style="opacity:.5">v${V}</span> <span style="opacity:.6">· ${rows().length} rows</span>${live}
-      <div style="margin-top:4px;display:flex;gap:6px"><button data-eta="csv">CSV</button><button data-eta="tags">tags</button><button data-eta="clear">clear</button></div>`;
+      <div style="margin-top:3px;display:flex;gap:4px"><button data-eta="csv">CSV</button><button data-eta="tags">tags</button><button data-eta="clear">clear</button></div>`;
     place();
     if (html === painted) return; painted = html;
     panel.innerHTML = html;
-    panel.querySelectorAll('button').forEach(b => { b.style.cssText = 'font:11px system-ui;padding:1px 6px;border-radius:4px;border:0;cursor:pointer'; });
+    panel.querySelectorAll('button').forEach(b => { b.style.cssText = 'font:10px system-ui;padding:1px 5px;border-radius:4px;border:0;cursor:pointer'; });
   }
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-eta]'); if (!b || !panel || !panel.contains(b)) return;
