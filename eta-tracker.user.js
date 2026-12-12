@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Duet ETA tracker
 // @namespace    duet-eta
-// @version      0.1.1
+// @version      0.1.2
 // @updateURL    https://raw.githubusercontent.com/mickyy212/Duet-ETA/main/eta-tracker.user.js
 // @downloadURL  https://raw.githubusercontent.com/mickyy212/Duet-ETA/main/eta-tracker.user.js
 // @description  Predicts how long each claude.ai reply will take (ETA) when you send it, then logs the real time. No Claude steps, no usage, no prompt text stored.
@@ -16,7 +16,7 @@
 
 (() => {
   'use strict';
-  const V = '0.1.1';
+  const V = '0.1.2';
   const START_CTX_K = 38;
   const QUIET_MS = 3000;            // reply is done once streaming has stayed off this long
   const COLS = ['id', 'v', 'mv', 'date', 'time', 'chat', 'turn', 'model', 'ctx_k', 'pause_min', 'cold', 'kind', 'verbs',
@@ -239,11 +239,11 @@
     try { GM_download({ url, name }); } catch { Object.assign(document.createElement('a'), { href: url, download: name }).click(); }
   }
   let panel, lastRow = null, painted = '';
-  // v0.1.1: sit just above the Duet usage logger's box (its height changes as it wraps), never on top of it
+  // v0.1.1: sit just above the usage logger's box (its height changes as it wraps), never on top of it
   function place() {
     if (!panel) return;
     const duet = [...document.querySelectorAll('body > div')].find(d => d !== panel && d.style.position === 'fixed'
-      && d.firstElementChild && d.firstElementChild.tagName === 'B' && d.firstElementChild.textContent === 'Duet');
+      && d.firstElementChild && d.firstElementChild.tagName === 'B' && /^(Usage|Duet)$/.test(d.firstElementChild.textContent));  // v0.1.2: logger box is 'Usage' from v0.1.9
     const r = duet && duet.getBoundingClientRect();
     const bottom = r && r.height ? Math.round(innerHeight - r.top + 8) : 10;
     if (panel.style.bottom !== bottom + 'px') panel.style.bottom = bottom + 'px';

@@ -3,7 +3,7 @@
 How long will a claude.ai reply take? A Tampermonkey script guesses each reply's time (ETA) the moment you send it, shows a running clock, then logs the real time. No Claude steps, no usage, no prompt text kept.
 
 **Live page:** https://mickyy212.github.io/Duet-ETA/ (reads `data/eta.csv` live)
-Sister project: the [Duet usage logger](https://github.com/mickyy212/Duet-) (cost as % of the 5-hour limit). Both run side by side: the ETA box sits just above the Duet box.
+Sister project: the [Duet usage logger](https://github.com/mickyy212/Duet-) (cost as % of the 5-hour limit). Both run side by side: the ETA box sits just above the Usage box.
 
 ## Install
 Tell any Claude session: `From Repo: https://github.com/mickyy212/Duet-ETA Recall Duet ETA Install` ([INSTALL.md](INSTALL.md)). By hand:
