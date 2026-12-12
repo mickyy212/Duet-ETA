@@ -6,7 +6,7 @@ How long will a claude.ai reply take? A Tampermonkey script guesses each reply's
 Sister project: the [Duet usage logger](https://github.com/mickyy212/Duet-) (cost as % of the 5-hour limit). Both run side by side: the ETA box sits just above the Usage box.
 
 ## Install
-Tell any Claude session: `From Repo: https://github.com/mickyy212/Duet-ETA Recall Duet ETA Install` ([INSTALL.md](INSTALL.md)). By hand:
+The installer is separate from the tracker: [INSTALL.md](INSTALL.md), with a menu (box only, box + your own repo and page, repo only, update/remove) and it ends with your page's github.io link. Tell any Claude session: `From Repo: https://github.com/mickyy212/Duet-ETA Recall Duet ETA Install` ([INSTALL.md](INSTALL.md)). By hand:
 1. Add Tampermonkey to Chrome, then right-click its icon → **Manage extension** → turn on **Allow User Scripts** (Chrome 138+).
 2. Open [eta-tracker.user.js](https://raw.githubusercontent.com/mickyy212/Duet-ETA/main/eta-tracker.user.js) → **Install**. It updates itself.
 3. Refresh claude.ai. The **ETA** box shows the ETA, its range, the prompt kind and a running clock; after the reply, the real time vs the ETA.

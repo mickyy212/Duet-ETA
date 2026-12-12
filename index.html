@@ -63,7 +63,7 @@ footer{margin-top:80px;padding-top:20px;border-top:1px solid var(--rule);font-si
 @media (max-width:860px){.hero,.grid2,.pred{grid-template-columns:1fr}.readouts{grid-template-columns:repeat(2,minmax(0,1fr))}.readouts div{border-bottom:1px solid var(--rule)}}
 </style></head>
 <body><main>
-<div class="bar"><span>Duet · ETA tracker</span><span class="live"><i></i><span id="upd">reading data…</span></span><span><a href="https://github.com/mickyy212/Duet-ETA">repo</a> · <a href="https://github.com/mickyy212/Duet-">usage logger</a></span></div>
+<div class="bar"><span>Duet · ETA tracker</span><span class="live"><i></i><span id="upd">reading data…</span></span><span><a id="repo" href="https://github.com/mickyy212/Duet-ETA">repo</a> · <a href="https://github.com/mickyy212/Duet-">usage logger</a></span></div>
 
 <section class="hero">
  <div>
@@ -131,6 +131,9 @@ footer{margin-top:80px;padding-top:20px;border-top:1px solid var(--rule);font-si
 <script src="eta-model.js"></script>
 <script>
 const $ = id => document.getElementById(id), M = window.EtaModel;
+// repo link from the github.io address, so a copy made with tools/make-kit.js links to its own repo
+(() => { const o = location.hostname.split('.')[0], r = location.pathname.split('/').filter(Boolean)[0];
+  if (/github\.io$/.test(location.hostname) && r) $('repo').href = `https://github.com/${o}/${r}`; })();
 const fmt = s => s == null || s === '' || !isFinite(s) ? '–' : s < 90 ? `${Math.round(s)}s` : s < 5400 ? `${Math.floor(s / 60)}m${String(Math.round(s % 60)).padStart(2, '0')}` : `${(s / 3600).toFixed(1)}h`;
 const pc = x => x == null ? '–' : `${Math.round(x * 100)}%`;
 let ROWS = [];
